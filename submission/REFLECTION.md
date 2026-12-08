@@ -9,4 +9,4 @@
 | 5 · Nhiều thành phần thay đổi | Chỉ có thể nói về tác động của cả cấu hình, không quy hiệu quả cho từng yếu tố. Tiếp theo giữ seed, dữ liệu và điều kiện đánh giá cố định, thay một thành phần tại một thời điểm và so trên dev. |
 | 6 · Verifier yếu | Theo dõi FPR và score inflation giữa verifier yếu và C1, kèm ví dụ completion. Reward train có thể tăng do khai thác verifier chứ không phải tính đúng hơn. |
 | 7 · RLVR, SFT, DPO | RLVR phù hợp khi có kết quả kiểm chứng tự động như số học; SFT phù hợp khi có ví dụ đầu vào–đầu ra chuẩn; DPO phù hợp khi có cặp câu trả lời được con người hoặc nguồn đáng tin cậy xếp hạng. |
-| Khai báo AI · Công cụ, phần việc đã dùng, cách kiểm lại hoặc ghi không dùng | Cần hoàn thiện trước khi nộp. |
+| Khai báo AI · Công cụ, phần việc đã dùng, cách kiểm lại hoặc ghi không dùng | Tôi đã dùng Codex để giải thích yêu cầu,  test cho các checkpoint. Tôi tự chạy các pha GPU trên Kaggle và xác nhận bộ ngưỡng trước khi khóa protocol. Kết quả được kiểm tra bằng test công khai, submit-check và công cụ tự chấm của repo. Tôi đã kiểm tra lại và chịu trách nhiệm giải thích các phần đã nộp. |
