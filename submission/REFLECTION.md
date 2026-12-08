@@ -2,11 +2,11 @@
 
 | Câu hỏi | Trả lời |
 |---|---|
-| 1 · Với p̂ = 0,95 và G = 8, xác suất một nhóm là zero-std bằng bao nhiêu, và gradient của nhóm đó bằng bao nhiêu khi beta = 0 (không có KL penalty)? So với `frac_reward_zero_std` khi có log từ run GPU. | _(điền)_ |
-| 2 · Điểm tăng chủ yếu nhờ đúng format hay nhờ tính đúng hơn? Tính accuracy chỉ trên các completion đạt format C1, tức P(đúng | đạt C1), và trích kết quả nếu có run GPU. | _(điền)_ |
-| 3 · Vì sao xếp hạng checkpoint theo pass@1 và theo pass@4 có thể khác nhau? Liên hệ entropy và bảng checkpoint khi có run GPU. | _(điền)_ |
-| 4 · CI 95% DAPO − GRPO chứa 0 hay không khi có run? Xấp xỉ sai số chuẩn (standard error) với 200 bài và nêu giả định để ước lượng cỡ mẫu cho 3 điểm phần trăm. | _(điền)_ |
-| 5 · Dữ liệu, loss, clip, mask và reward cùng đổi. Có thể kết luận đến đâu và phép đối chứng kế tiếp trên dev là gì? | _(điền)_ |
-| 6 · Nếu dùng verifier yếu để chấm reward khi train, metric nào báo động? Vì sao reward train tăng chưa đủ để kết luận? | _(điền)_ |
-| 7 · Với tác vụ thực tế nào nên chọn RLVR, SFT hoặc DPO? Nêu tín hiệu có thể thu, theo slide 92 bài giảng Day 22. | _(điền)_ |
-| Khai báo AI · Công cụ, phần việc đã dùng, cách kiểm lại hoặc ghi không dùng | _(điền)_ |
+| 1 · Zero-std | Với p̂ = 0,95 và G = 8: 0,95⁸ + 0,05⁸ ≈ 0,66342. Khi mọi reward bằng nhau, advantage và gradient đóng góp từ nhóm đều bằng 0 nếu beta = 0. Đối chiếu log GPU: CHƯA ĐO. |
+| 2 · Format và tính đúng | CHƯA ĐO vì chưa có completion GPU. Tính P(đúng ∣ đạt C1) = số completion đúng và đạt C1 / số completion đạt C1, rồi so giữa các checkpoint để tách cải thiện định dạng và tính toán. |
+| 3 · pass@1 và pass@4 | pass@1 đo xác suất đúng của một mẫu, pass@4 đánh giá khả năng có ít nhất một mẫu đúng trong bốn mẫu; model có phân phối đa dạng hơn có thể đổi thứ hạng. Entropy chỉ là dấu hiệu độ phân tán, không tự chứng minh đáp án đa dạng hữu ích. Bảng thực nghiệm: CHƯA ĐO. |
+| 4 · CI và cỡ mẫu | CI DAPO − GRPO: CHƯA ĐO. Với 200 bài độc lập và tỷ lệ p≈0,5, sai số chuẩn một tỷ lệ khoảng √(0,25/200)=0,0354; sai số chênh lệch cặp còn phụ thuộc phương sai hiệu từng cặp. Với một tỷ lệ và giả định độc lập, cỡ mẫu cho nửa độ rộng CI 95% là 0,03 xấp xỉ 1,96²×0,25/0,03² ≈ 1.068 bài; so sánh cặp cần ước lượng phương sai hiệu và cơ cấu họ bài. |
+| 5 · Nhiều thành phần thay đổi | Chỉ có thể nói về tác động của cả cấu hình, không quy hiệu quả cho từng yếu tố. Tiếp theo giữ seed, dữ liệu và điều kiện đánh giá cố định, thay một thành phần tại một thời điểm và so trên dev. |
+| 6 · Verifier yếu | Theo dõi FPR và score inflation giữa verifier yếu và C1, kèm ví dụ completion. Reward train có thể tăng do khai thác verifier chứ không phải tính đúng hơn. |
+| 7 · RLVR, SFT, DPO | RLVR phù hợp khi có kết quả kiểm chứng tự động như số học; SFT phù hợp khi có ví dụ đầu vào–đầu ra chuẩn; DPO phù hợp khi có cặp câu trả lời được con người hoặc nguồn đáng tin cậy xếp hạng. |
+| Khai báo AI · Công cụ, phần việc đã dùng, cách kiểm lại hoặc ghi không dùng | Cần hoàn thiện trước khi nộp. |

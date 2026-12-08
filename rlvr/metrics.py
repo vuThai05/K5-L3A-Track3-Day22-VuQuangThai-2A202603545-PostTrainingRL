@@ -1,5 +1,13 @@
 """Pass-at-k and paired, family-stratified intervals."""
 
+import math
+import random
+from collections import defaultdict
+
+
+def _finite(value):
+    return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
+
 
 def pass_at_k(n: int, c: int, k: int) -> float:
     """Trả ước lượng pass@k, xem slide 89–90.
@@ -13,7 +21,9 @@ def pass_at_k(n: int, c: int, k: int) -> float:
     # 1. Kiểm tra miền -> ValueError.
     # 2. Nếu n - c < k: return 1.0
     # 3. return 1 - C(n - c, k) / C(n, k)      (math.comb)
-    raise NotImplementedError("TODO CP4: pass_at_k")
+    if any(type(x) is not int for x in (n, c, k)) or not 1 <= k <= n or not 0 <= c <= n:
+        raise ValueError('invalid counts')
+    return 1.0 if n-c < k else 1.0 - math.comb(n-c, k) / math.comb(n, k)
 
 
 def paired_bootstrap(a: dict[str, float], b: dict[str, float], families: dict[str, str],
@@ -41,7 +51,17 @@ def paired_bootstrap(a: dict[str, float], b: dict[str, float], families: dict[st
     #    (có hoàn lại); trung bình mọi delta đã rút -> một giá trị của vòng.
     # 5. Sắp các giá trị vòng; lo, hi = phần tử thứ ceil(p * iters) - 1, p = 0.025 và 0.975.
     # 6. return (trung bình delta gốc, lo, hi)
-    raise NotImplementedError("TODO CP4: paired_bootstrap")
+    if any(not isinstance(x, dict) for x in (a, b, families)) or not a or set(a) != set(b) or set(a) != set(families) or type(iters) is not int or iters <= 0 or type(seed) is not int:
+        raise ValueError('invalid bootstrap inputs')
+    if any(not isinstance(i, str) or not i or not _finite(a[i]) or not _finite(b[i]) or not isinstance(families[i], str) or not families[i] for i in a):
+        raise ValueError('invalid bootstrap row')
+    groups = defaultdict(list)
+    for ident in sorted(a):
+        groups[families[ident]].append(a[ident] - b[ident])
+    groups = [groups[family] for family in sorted(groups)]
+    rng = random.Random(seed)
+    samples = sorted(sum(group[rng.randrange(len(group))] for group in groups for _ in group) / len(a) for _ in range(iters))
+    return sum(a[i]-b[i] for i in sorted(a))/len(a), samples[math.ceil(.025*iters)-1], samples[math.ceil(.975*iters)-1]
 
 
 def summarize(rows: list[dict], k_list=(1, 4)) -> dict:
@@ -68,4 +88,29 @@ def summarize(rows: list[dict], k_list=(1, 4)) -> dict:
     #                   trung bình pass_at_k(n, c, k) trên các id
     #        greedy_accuracy: trung bình correct trên các dòng greedy
     #        format_rate, truncation_rate, mean_length: trung bình trên mọi dòng
-    raise NotImplementedError("TODO CP4: summarize")
+    if not isinstance(rows, list) or not isinstance(k_list, (list, tuple)) or any(type(k) is not int or k <= 0 for k in k_list) or len(set(k_list)) != len(k_list):
+        raise ValueError('invalid rows or k')
+    grouped = defaultdict(list)
+    for row in rows:
+        if not isinstance(row, dict) or any(not isinstance(row.get(key), str) or not row[key] for key in ('checkpoint', 'family', 'id')) or any(type(row.get(key)) is not bool for key in ('greedy', 'formatted', 'truncated')) or type(row.get('correct')) is not int or row['correct'] not in (0, 1) or any(type(row.get(key)) is not int or row[key] < 0 for key in ('sample_idx', 'length')):
+            raise ValueError('invalid row')
+        grouped[(row['checkpoint'], row['id'])].append(row)
+    for group in grouped.values():
+        if len({r['family'] for r in group}) != 1 or len({r['sample_idx'] for r in group}) != len(group) or sum(r['greedy'] for r in group) != 1 or sum(not r['greedy'] for r in group) < max(k_list, default=1):
+            raise ValueError('invalid sample group')
+    def stats(groups):
+        flat = [row for group in groups for row in group]
+        result = {}
+        for k in k_list:
+            result[f'pass_at_{k}'] = sum(pass_at_k(sum(not r['greedy'] for r in group), sum(r['correct'] for r in group if not r['greedy']), k) for group in groups)/len(groups)
+        result['greedy_accuracy'] = sum(r['correct'] for r in flat if r['greedy'])/len(groups)
+        result['format_rate'] = sum(r['formatted'] for r in flat)/len(flat)
+        result['truncation_rate'] = sum(r['truncated'] for r in flat)/len(flat)
+        result['mean_length'] = sum(r['length'] for r in flat)/len(flat)
+        return result
+    result = {}
+    for checkpoint in sorted({key[0] for key in grouped}):
+        groups = [group for (cp, _), group in grouped.items() if cp == checkpoint]
+        families = sorted({group[0]['family'] for group in groups})
+        result[checkpoint] = stats(groups) | {'by_family': {family: stats([group for group in groups if group[0]['family'] == family]) for family in families}}
+    return result

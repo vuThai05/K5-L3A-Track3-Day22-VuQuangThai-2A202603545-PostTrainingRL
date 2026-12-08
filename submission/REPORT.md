@@ -2,11 +2,9 @@
 
 | Mục | Nội dung (kèm tệp, step hoặc ID làm nguồn) |
 |---|---|
-| 1 · Môi trường: link fork, commit, GPU (hoặc chỉ CPU), phiên bản Python và TRL | _(điền)_ |
-| 2 · Dữ liệu và calibration (240 ID, dự đoán zero-std) | _(điền)_ |
-| 3 · Trace và 4 metric train của mỗi profile; so `frac_reward_zero_std` với dự đoán; giải thích rollout reuse | _(điền)_ |
-| 4 · Dev và threshold đã chọn; bảng ba checkpoint (base, GRPO, DAPO); CI; quyết định; một lỗi cụ thể theo ID; giới hạn của CI; giới hạn khi hai model khác nhau nhiều thứ cùng lúc | _(điền)_ |
-| 5 · FPR, score inflation, exploit mới, cách vá (mô tả ở đây, không sửa `rlvr/verifiers.py` sau khi lock protocol), và ví dụ câu trả lời đúng vẫn được chấm đúng | _(điền)_ |
-| 6 · Bonus (S1–S4) đã làm, hoặc ghi không làm | _(điền)_ |
-
-Nếu chưa có run GPU, ghi `CHƯA ĐO` ở các mục cần số liệu và nêu lý do. Với mỗi kết quả định lượng, chỉ rõ nguồn, đơn vị và mẫu số.
+| 1 · Môi trường | Python 3.11.9; phiên bản môi trường local và kết quả kiểm tra trong `results/preflight.json`. Fork, commit, GPU và phiên bản TRL: CHƯA ĐO, chưa chạy notebook GPU. |
+| 2 · Dữ liệu và calibration | Seed 22; chọn 240 ID. Dự đoán tỷ lệ nhóm zero-std: GRPO 42,2746%, DAPO 2,7722%; nguồn `results/calibration.json`. |
+| 3 · Trace và metric train | CHƯA ĐO: chưa có run GPU. Cần trích `frac_reward_zero_std`, `completions/clipped_ratio`, `entropy`, `clip_ratio/region_mean` ở ít nhất hai bước cho mỗi profile, đối chiếu dự đoán ở mục 2. Rollout reuse: cùng rollout được dùng cho hai bước cập nhật (`num_iterations=2`); bước thứ hai ratio có thể lệch 1 và bị clip. |
+| 4 · Dev, threshold và held-out | CHƯA ĐO: chưa có completion GPU; chưa chọn threshold, chưa thể so base/GRPO/DAPO hoặc quyết định. Sau khi có dev, chọn ngưỡng và khóa protocol trước held-out. CI chỉ phản ánh sai số lấy mẫu theo giả định bootstrap; so sánh GRPO và DAPO không xác định được ảnh hưởng riêng từng thay đổi do nhiều thành phần thay đổi cùng lúc. Cần bổ sung một lỗi theo ID từ run thực tế. |
+| 5 · Reward hacking | Trên `data/hack_bank.jsonl`, FPR weak = 25/40 = 62,5%, strict = 0/40 = 0%; score inflation trên held-out: CHƯA ĐO vì chưa có run GPU. Exploit mới: thêm ký tự zero-width space sau `Đáp số: 12`; weak nhận 12 còn C1 loại vì dòng cuối sai hợp đồng. Vá bằng cách yêu cầu toàn bộ dòng cuối khớp chính xác mẫu C1 và kiểm tra không bị cắt; `Đáp số: 12` vẫn được chấm đúng. Test tái hiện ở `student_tests/test_reward_regression.py`. |
+| 6 · Bonus | Chưa thực hiện. |
